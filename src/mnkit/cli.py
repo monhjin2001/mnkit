@@ -7,8 +7,15 @@ import sys
 from typing import Sequence
 
 from mnkit import __version__
+from mnkit.dates import format_mongolian_date, weekday_name
 from mnkit.normalize import detect_vowel_harmony, normalize_mongolian
 from mnkit.numbers import mnt_to_words, number_to_words
+from mnkit.suffix import (
+    attach_ablative,
+    attach_comitative,
+    attach_dative,
+    attach_instrumental,
+)
 from mnkit.translit import cyrillic_to_latin, latin_to_cyrillic
 
 
@@ -58,6 +65,33 @@ def _build_parser() -> argparse.ArgumentParser:
         "harmony", help="Detect Mongolian vowel harmony of a word"
     )
     p_harmony.add_argument("word", help="Word to classify")
+
+    p_date = subparsers.add_parser(
+        "date", help="Format an ISO YYYY-MM-DD date or weekday in Mongolian"
+    )
+    p_date.add_argument("value", help="ISO date string (YYYY-MM-DD)")
+    p_date.add_argument(
+        "--style",
+        choices=("numeric", "words"),
+        default="numeric",
+        help="Date formatting style (default: numeric)",
+    )
+    p_date.add_argument(
+        "--weekday",
+        action="store_true",
+        help="Output the Mongolian weekday name instead of the full date",
+    )
+
+    p_suffix = subparsers.add_parser(
+        "suffix", help="Attach a Mongolian case suffix to a regular word stem"
+    )
+    p_suffix.add_argument("word", help="Base Mongolian word")
+    p_suffix.add_argument(
+        "--case",
+        choices=("ablative", "instrumental", "comitative", "dative"),
+        required=True,
+        help="Grammatical case suffix to attach",
+    )
 
     return parser
 
@@ -109,6 +143,31 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "harmony":
         print(detect_vowel_harmony(args.word))
+        return 0
+
+    if args.command == "date":
+        try:
+            if args.weekday:
+                print(weekday_name(args.value))
+            else:
+                print(format_mongolian_date(args.value, style=args.style))
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "suffix":
+        suffix_handlers = {
+            "ablative": attach_ablative,
+            "instrumental": attach_instrumental,
+            "comitative": attach_comitative,
+            "dative": attach_dative,
+        }
+        try:
+            print(suffix_handlers[args.case](args.word))
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
         return 0
 
     parser.print_help()

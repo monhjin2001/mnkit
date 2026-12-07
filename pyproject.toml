@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mnkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lightweight zero-dependency Mongolian Cyrillic text, transliteration, and number-to-words toolkit"
 readme = "README.md"
 license = { text = "MIT" }
@@ -12,7 +12,7 @@ requires-python = ">=3.9"
 authors = [
     { name = "monhjin2001" },
 ]
-keywords = ["mongolian", "cyrillic", "transliteration", "nlp", "numbers", "mnt"]
+keywords = ["mongolian", "cyrillic", "transliteration", "nlp", "numbers", "mnt", "dates", "grammar"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -32,6 +32,8 @@ mnkit = "mnkit.cli:main"
 [project.urls]
 Homepage = "https://github.com/monhjin2001/mnkit"
 Repository = "https://github.com/monhjin2001/mnkit"
+Changelog = "https://github.com/monhjin2001/mnkit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/monhjin2001/mnkit/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

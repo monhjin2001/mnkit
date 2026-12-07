@@ -48,6 +48,38 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out, "masculine")
 
+    def test_date_command(self) -> None:
+        code, out, _ = self._run_cli(["date", "2026-12-07"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "2026 оны 12 дугаар сарын 7")
+
+        code, out, _ = self._run_cli(["date", "2026-12-07", "--style", "words"])
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            out, "хоёр мянга хорин зургаан оны арван хоёрдугаар сарын долоо"
+        )
+
+        code, out, _ = self._run_cli(["date", "2026-12-07", "--weekday"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "Даваа")
+
+        code, _, err = self._run_cli(["date", "not-a-date"])
+        self.assertEqual(code, 2)
+        self.assertIn("Invalid ISO date string", err)
+
+    def test_suffix_command(self) -> None:
+        code, out, _ = self._run_cli(["suffix", "Хөвсгөл", "--case", "ablative"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "Хөвсгөлөөс")
+
+        code, out, _ = self._run_cli(["suffix", "Монгол", "--case", "comitative"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "Монголтой")
+
+        code, out, _ = self._run_cli(["suffix", "Улаанбаатар", "--case", "dative"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "Улаанбаатарт")
+
 
 if __name__ == "__main__":
     unittest.main()
